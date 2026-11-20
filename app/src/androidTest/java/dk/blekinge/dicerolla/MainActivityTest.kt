@@ -1,6 +1,7 @@
 package dk.blekinge.dicerolla
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -34,6 +35,16 @@ class MainActivityTest {
         composeTestRule.setContent { DiceApp() }
 
         composeTestRule.onNodeWithText("D6").assertIsDisplayed()
+    }
+
+    @Test
+    fun dicePoolFieldHasFocusOnLaunch() {
+        composeTestRule.setContent { DiceApp() }
+
+        // The View version auto focused the number EditText, so the numeric
+        // keyboard was ready as soon as the app started. The pool field must
+        // take focus the same way, otherwise it can only be reached by tapping.
+        composeTestRule.onNodeWithTag(DICE_POOL_FIELD_TAG).assertIsFocused()
     }
 
     @Test

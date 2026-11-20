@@ -16,9 +16,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -38,6 +42,12 @@ fun HomeScreen(
         navController.navigate("results")
     }
 
+    // The EditText in the View version was the first focusable view, so it got
+    // focus on screen entry and the numeric keyboard popped up right away.
+    // Mirror that by focusing the pool field whenever the home screen is shown.
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -53,7 +63,9 @@ fun HomeScreen(
                 onValueChange = { viewModel.dicePoolText = it },
                 label = { Text("Dice Pool") },
                 singleLine = true,
-                modifier = Modifier.testTag(DICE_POOL_FIELD_TAG),
+                modifier = Modifier
+                    .testTag(DICE_POOL_FIELD_TAG)
+                    .focusRequester(focusRequester),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
                 ),

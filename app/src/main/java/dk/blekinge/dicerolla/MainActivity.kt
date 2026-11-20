@@ -3,6 +3,7 @@ package dk.blekinge.dicerolla
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -35,7 +36,11 @@ fun DiceApp() {
     ) { padding ->
         Navigation(
             navController = navController,
-            modifier = Modifier.padding(padding)
+            // imePadding() keeps content above the on-screen keyboard, which is
+            // shown automatically while the dice pool field has focus.
+            modifier = Modifier
+                .padding(padding)
+                .imePadding()
         )
     }
 }
