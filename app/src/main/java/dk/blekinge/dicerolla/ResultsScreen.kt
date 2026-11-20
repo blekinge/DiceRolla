@@ -50,7 +50,7 @@ fun ResultsScreen(
     val bucket by viewModel.bucket.collectAsState()
 
     if (bucket == null) {
-        Text("No results yet!")
+        Text(stringResource(R.string.no_results))
         return
     }
     val b = bucket!!
@@ -69,7 +69,7 @@ fun ResultsScreen(
         viewModel.undo()
     }
 
-    val selectedIds = rememberSaveable { mutableStateOf(emptySet<Int>()) } // NEW
+    val selectedIds = rememberSaveable { mutableStateOf(emptySet<Int>()) }
 
     // A new roll clears the selection, mirroring how the View version restarts the
     // screen; an undo clears it too, so the dice that were selected for the undone
@@ -95,7 +95,7 @@ fun ResultsScreen(
             columns = GridCells.Fixed(6),
             verticalArrangement = Arrangement.spacedBy(3.dp),
             horizontalArrangement = Arrangement.spacedBy(3.dp),
-            modifier = Modifier.photoGridDragHandler(state, selectedIds) // NEW
+            modifier = Modifier.photoGridDragHandler(state, selectedIds)
         ) {
             bucket?.dice?.forEach { (die, count) ->
                 item(key = die.ordinal) {
@@ -151,7 +151,7 @@ fun ResultsScreen(
                 navController.popBackStack() // 👈 NAVIGATE BACK
             }, modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Roll Again")
+            Text(stringResource(R.string.Roll_again_button))
         }
 
         Text(log)

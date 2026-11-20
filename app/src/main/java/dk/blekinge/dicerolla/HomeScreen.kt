@@ -54,14 +54,14 @@ fun HomeScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Enter Dice Pool Size", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.dice_pool_header), style = MaterialTheme.typography.headlineSmall)
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = viewModel.dicePoolText,
                 onValueChange = { viewModel.dicePoolText = it },
-                label = { Text("Dice Pool") },
+                label = { Text(stringResource(R.string.dice_pool_label)) },
                 singleLine = true,
                 modifier = Modifier
                     .testTag(DICE_POOL_FIELD_TAG)

@@ -1,5 +1,6 @@
 package dk.blekinge.dicerolla
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,11 +19,11 @@ class DiceViewModel : ViewModel() {
         private const val SETTLE_DELAY_MS = 2000L
     }
 
-    private val _dicePool = mutableStateOf(5)
+    private val _dicePool = mutableIntStateOf(5)
     var dicePool: Int
-        get() = _dicePool.value
+        get() = _dicePool.intValue
         set(value) {
-            _dicePool.value = value
+            _dicePool.intValue = value
         }
 
     /** Raw text of the dice pool field, so it can be empty while editing, like the EditText in the View version. */

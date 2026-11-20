@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
 fun DiceApp() {
     val navController = rememberNavController()
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Dice Roller") }) }
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_title)) }) }
     ) { padding ->
         Navigation(
             navController = navController,
@@ -47,9 +48,10 @@ fun DiceApp() {
 
 @Composable
 fun Navigation(
-    navController: NavHostController, // 👈 CORRECT TYPE
+    navController: NavHostController,
     modifier: Modifier
 ) {
+    // One ViewModel shared by both screens, so the roll survives the navigation.
     val diceViewModel: DiceViewModel = viewModel()
 
     NavHost(
@@ -60,13 +62,13 @@ fun Navigation(
         composable("home") {
             HomeScreen(
                 viewModel = diceViewModel,
-                navController = navController // 👈 PASS NAV CONTROLLER
+                navController = navController
             )
         }
         composable("results") {
             ResultsScreen(
                 viewModel = diceViewModel,
-                navController = navController // 👈 PASS NAV CONTROLLER
+                navController = navController
             )
         }
     }
