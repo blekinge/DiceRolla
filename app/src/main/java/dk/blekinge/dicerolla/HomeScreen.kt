@@ -49,8 +49,8 @@ fun HomeScreen(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                value = viewModel.dicePool.toString(),
-                onValueChange = { viewModel.dicePool = it.toIntOrNull() ?: 0 },
+                value = viewModel.dicePoolText,
+                onValueChange = { viewModel.dicePoolText = it },
                 label = { Text("Dice Pool") },
                 singleLine = true,
                 modifier = Modifier.testTag(DICE_POOL_FIELD_TAG),

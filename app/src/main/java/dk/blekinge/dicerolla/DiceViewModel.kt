@@ -25,6 +25,15 @@ class DiceViewModel : ViewModel() {
             _dicePool.value = value
         }
 
+    /** Raw text of the dice pool field, so it can be empty while editing, like the EditText in the View version. */
+    private val _dicePoolText = mutableStateOf("5")
+    var dicePoolText: String
+        get() = _dicePoolText.value
+        set(value) {
+            _dicePoolText.value = value
+            dicePool = value.toIntOrNull() ?: 0
+        }
+
     private val _bucket = MutableStateFlow<Bucket?>(null)
     val bucket: StateFlow<Bucket?>
         get() = _bucket.asStateFlow()

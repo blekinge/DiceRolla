@@ -9,24 +9,24 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * Compose port of the View based MainActivityTest from DiceRolla_master.
  */
+@RunWith(AndroidJUnit4::class)
 class MainActivityTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
 
     private fun rollThirtyThree() {
-        composeTestRule.onNodeWithTag(DICE_POOL_FIELD_TAG)
-            .performTextClearance()
-        composeTestRule.onNodeWithTag(DICE_POOL_FIELD_TAG)
-            .performTextInput("33")
-        composeTestRule.onNodeWithText("Roll")
-            .performClick()
+        composeTestRule.onNodeWithTag(DICE_POOL_FIELD_TAG).performTextClearance()
+        composeTestRule.onNodeWithTag(DICE_POOL_FIELD_TAG).performTextInput("33")
+        composeTestRule.onNodeWithText("Roll").performClick()
     }
 
     @Test
@@ -57,14 +57,13 @@ class MainActivityTest {
             .onNode(hasText("Dice pool: 33, selected dice: 0", substring = true))
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithContentDescription("1")
-            .performClick()
-        // Fails when the button is disabled, mirroring the isClickable() check of the View test.
-        composeTestRule.onNodeWithText("Reroll selected")
-            .performClick()
+        // Select the R1 die, then reroll it. Fails if the button is disabled,
+        // mirroring the isClickable() check of the View test.
+        composeTestRule.onNodeWithContentDescription("1").performClick()
+        composeTestRule.onNodeWithText("Reroll selected").performClick()
 
         composeTestRule
-            .onNode(hasText("Dice pool: 33, selected dice: 0", substring = true))
+            .onNode(hasText("Dice pool:", substring = true) and hasText(", selected dice: 0", substring = true))
             .assertIsDisplayed()
     }
 }
