@@ -7,7 +7,7 @@ import java.util.TreeMap
 data class Bucket(
     val dice: SortedMap<D6, Int>,
     val dicePoolSize: Int,
-    var randomDicerollIndex: Int
+    val randomDicerollIndex: Int
 ) {
 
     /** The result of a roll: the new per-face additions and the bucket with the additions merged into the totals. */
@@ -30,15 +30,18 @@ data class Bucket(
         }
 
         /**
-         * Rolls [dicePoolSize] dice and merges the result into the existing totals,
+         * Rolls [Bucket.dicePoolSize] dice and merges the result into the existing totals,
          * mirroring the behavior of Buckets.rollDice() in the View based version.
+         *
+         * The receiver is left untouched, including its position in the random dice
+         * stream: rolling the same bucket always gives the same result, which is what
+         * makes a roll undoable.
          */
         fun roll(bucket: Bucket): Roll {
+            val nextIndex = bucket.randomDicerollIndex + bucket.dicePoolSize
+
             val additions = D6.randomDicerolls
-                .subList(
-                    bucket.randomDicerollIndex,
-                    bucket.dicePoolSize.let { bucket.randomDicerollIndex += it; bucket.randomDicerollIndex }
-                )
+                .subList(bucket.randomDicerollIndex, nextIndex)
                 .map { it to 1 }
                 .plus(
                     sequenceOf(
@@ -58,7 +61,7 @@ data class Bucket(
                 additions.forEach { (d6, count) -> merge(d6, count) { a, b -> a + b } }
             }
 
-            return Roll(additions, bucket.copy(dice = merged))
+            return Roll(additions, bucket.copy(dice = merged, randomDicerollIndex = nextIndex))
         }
 
         /**

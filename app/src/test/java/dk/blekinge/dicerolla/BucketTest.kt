@@ -62,4 +62,22 @@ class BucketTest {
         assertThat(fresh.dice).isEqualTo(totals(0, 0, 0, 0, 0, 0))
         assertThat(fresh.randomDicerollIndex).isEqualTo(42)
     }
+
+    @Test
+    fun rollIsReproducibleAndLeavesTheRolledBucketUntouched() {
+        val start = Bucket.create(dicepool = 25, randomDicerollIndex = 100)
+
+        val first = Bucket.roll(start)
+        val again = Bucket.roll(start)
+
+        // The same bucket is at the same spot in the random dice stream, so
+        // rolling it again has to give the same dice: this is what makes an
+        // undone roll repeatable.
+        assertThat(again.additions).isEqualTo(first.additions)
+        assertThat(again.bucket).isEqualTo(first.bucket)
+
+        // Only the result moves on in the stream, the bucket that was rolled does not.
+        assertThat(start.randomDicerollIndex).isEqualTo(100)
+        assertThat(first.bucket.randomDicerollIndex).isEqualTo(125)
+    }
 }

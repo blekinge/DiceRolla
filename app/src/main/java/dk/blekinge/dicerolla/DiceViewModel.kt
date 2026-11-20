@@ -58,9 +58,36 @@ class DiceViewModel : ViewModel() {
     val log: StateFlow<String>
         get() = _log.asStateFlow()
 
+    /** True while there is a roll that can be undone. */
+    private val _canUndo = MutableStateFlow(false)
+    val canUndo: StateFlow<Boolean>
+        get() = _canUndo.asStateFlow()
+
+    /** The state to go back to when a roll is undone, oldest first. */
+    private val rollHistory = mutableListOf<RollSnapshot>()
+
+    /** Log message of the roll that is still waiting to settle. */
+    private var pendingLog: String? = null
+
+    /**
+     * Bumped whenever the dice selection on the results screen should be cleared,
+     * so a selection made before an undone roll does not reroll by itself.
+     */
+    private val _selectionCleared = MutableStateFlow(0)
+    val selectionCleared: StateFlow<Int>
+        get() = _selectionCleared.asStateFlow()
+
     private var settleJob: Job? = null
 
+    /** Screen state before a roll: what back/undo has to restore. */
+    private class RollSnapshot(val bucket: Bucket, val log: String)
+
+    /**
+     * Starts a session from the home screen: everything the previous one left
+     * behind is dropped, like the View version opening a fresh activity.
+     */
     fun rollBucket(initialBucket: Bucket) {
+        reset()
         startRoll(initialBucket)
     }
 
@@ -74,9 +101,40 @@ class DiceViewModel : ViewModel() {
         _bucket.value?.let { startRoll(Bucket.rollOnSelected(it, selected)) }
     }
 
+    /**
+     * Goes back to the state before the last roll, so the same dice come up again
+     * when the roll is repeated: the restored bucket still points at its own
+     * position in the random dice stream.
+     *
+     * @return false when there is nothing to undo and the caller should navigate back instead.
+     */
+    fun undo(): Boolean {
+        val snapshot = rollHistory.removeLastOrNull() ?: return false
+
+        settleJob?.cancel()
+        settleJob = null
+        pendingLog = null
+
+        _bucket.update { snapshot.bucket }
+        _log.update { snapshot.log }
+        _additions.update { emptyMap() }
+        _pendingTotals.update { emptyMap() }
+        _settled.update { true }
+        _selectionCleared.update { it + 1 }
+        _canUndo.update { rollHistory.isNotEmpty() }
+        return true
+    }
+
     fun reset() {
         settleJob?.cancel()
         settleJob = null
+        pendingLog = null
+        rollHistory.clear()
+        _canUndo.update { false }
+        _selectionCleared.update { it + 1 }
+        // The View version opened a new activity for every roll, so the log
+        // started empty each time; the shared view model has to clear it instead.
+        _log.update { "" }
         _bucket.update { null }
         _additions.update { emptyMap() }
         _pendingTotals.update { emptyMap() }
@@ -85,6 +143,9 @@ class DiceViewModel : ViewModel() {
 
     private fun startRoll(initialBucket: Bucket) {
         settleJob?.cancel()
+        // A new roll may start before the previous one has settled and logged;
+        // write that log entry now instead of dropping it.
+        flushPendingLog()
 
         val roll = Bucket.roll(initialBucket)
 
@@ -92,6 +153,12 @@ class DiceViewModel : ViewModel() {
         // totals from before the roll. Log what the roll actually produced, so
         // the counts always add up to the pool size mentioned in the message.
         val logMessage = "Rolled ${roll.bucket.dicePoolSize} dice ${roll.additions}"
+        pendingLog = logMessage
+
+        // Only rolls made on the results screen can be undone there; going back
+        // from the first roll leaves for the home screen, like in the View version.
+        _bucket.value?.let { rollHistory.add(RollSnapshot(it, _log.value)) }
+        _canUndo.update { rollHistory.isNotEmpty() }
 
         _pendingTotals.update { initialBucket.dice }
         _additions.update { roll.additions }
@@ -102,7 +169,14 @@ class DiceViewModel : ViewModel() {
             delay(SETTLE_DELAY_MS)
             _settled.update { true }
             _additions.update { emptyMap() }
-            _log.update { it + "\n" + logMessage }
+            flushPendingLog()
+        }
+    }
+
+    private fun flushPendingLog() {
+        pendingLog?.let { message ->
+            pendingLog = null
+            _log.update { it + "\n" + message }
         }
     }
 }

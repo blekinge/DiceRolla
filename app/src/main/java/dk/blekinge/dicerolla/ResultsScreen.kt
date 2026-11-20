@@ -1,5 +1,6 @@
 package dk.blekinge.dicerolla
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -58,11 +59,22 @@ fun ResultsScreen(
     val pendingTotals by viewModel.pendingTotals.collectAsState()
     val settled by viewModel.settled.collectAsState()
     val log by viewModel.log.collectAsState()
+    val canUndo by viewModel.canUndo.collectAsState()
+    val selectionCleared by viewModel.selectionCleared.collectAsState()
+
+    // Back steps through the rolls: it undoes the last reroll while there is one
+    // to undo. Once there is nothing left, the system handles back as usual and
+    // returns to the home screen.
+    BackHandler(enabled = canUndo) {
+        viewModel.undo()
+    }
 
     val selectedIds = rememberSaveable { mutableStateOf(emptySet<Int>()) } // NEW
 
-    // A new roll clears the selection, mirroring how the View version restarts the screen.
-    LaunchedEffect(b) { selectedIds.value = emptySet() }
+    // A new roll clears the selection, mirroring how the View version restarts the
+    // screen; an undo clears it too, so the dice that were selected for the undone
+    // roll do not reroll by themselves.
+    LaunchedEffect(b, selectionCleared) { selectedIds.value = emptySet() }
 
     val selectedDice = D6.entries.filter { it.ordinal in selectedIds.value }.toSet()
     val selectedCount = selectedDice.sumOf { b.dice.getOrDefault(it, 0) }
