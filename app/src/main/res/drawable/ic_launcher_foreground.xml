@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Red die peeking from behind, upper left -->
+    <group
+        android:pivotX="37"
+        android:pivotY="41"
+        android:rotation="18">
+        <path
+            android:fillColor="#B91C1C"
+            android:pathData="M28,28 H46 A4,4 0 0 1 50,32 V50 A4,4 0 0 1 46,54 H28 A4,4 0 0 1 24,50 V32 A4,4 0 0 1 28,28 Z" />
+        <path
+            android:fillColor="#7F1D1D"
+            android:pathData="M27.2,34 a2.8,2.8 0 1 1 5.6,0 a2.8,2.8 0 1 1 -5.6,0 Z M34.2,41 a2.8,2.8 0 1 1 5.6,0 a2.8,2.8 0 1 1 -5.6,0 Z M41.2,48 a2.8,2.8 0 1 1 5.6,0 a2.8,2.8 0 1 1 -5.6,0 Z" />
+    </group>
+
+    <!-- Soft shadow under the main die -->
+    <group
+        android:pivotX="59"
+        android:pivotY="63"
+        android:rotation="-12">
+        <path
+            android:fillColor="#1E1B4B"
+            android:fillAlpha="0.35"
+            android:pathData="M45,43 H73 A6,6 0 0 1 79,49 V77 A6,6 0 0 1 73,83 H45 A6,6 0 0 1 39,77 V49 A6,6 0 0 1 45,43 Z" />
+    </group>
+
+    <!-- Main white d6, tilted -->
+    <group
+        android:pivotX="57"
+        android:pivotY="60"
+        android:rotation="-12">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M43,40 H71 A6,6 0 0 1 77,46 V74 A6,6 0 0 1 71,80 H43 A6,6 0 0 1 37,74 V46 A6,6 0 0 1 43,40 Z" />
+        <path
+            android:fillColor="#111827"
+            android:pathData="M44,51 a3.5,3.5 0 1 1 7,0 a3.5,3.5 0 1 1 -7,0 Z M44,60 a3.5,3.5 0 1 1 7,0 a3.5,3.5 0 1 1 -7,0 Z M44,69 a3.5,3.5 0 1 1 7,0 a3.5,3.5 0 1 1 -7,0 Z M63,51 a3.5,3.5 0 1 1 7,0 a3.5,3.5 0 1 1 -7,0 Z M63,60 a3.5,3.5 0 1 1 7,0 a3.5,3.5 0 1 1 -7,0 Z M63,69 a3.5,3.5 0 1 1 7,0 a3.5,3.5 0 1 1 -7,0 Z" />
+    </group>
+</vector>
