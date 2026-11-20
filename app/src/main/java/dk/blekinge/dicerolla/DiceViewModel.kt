@@ -86,10 +86,12 @@ class DiceViewModel : ViewModel() {
     private fun startRoll(initialBucket: Bucket) {
         settleJob?.cancel()
 
-        // Mirrors the View version, which logs the pool size and the pre-roll dice map.
-        val logMessage = "Rolled ${initialBucket.dicePoolSize} dice ${initialBucket.dice}"
-
         val roll = Bucket.roll(initialBucket)
+
+        // The View version built this message before rolling, so it logged the
+        // totals from before the roll. Log what the roll actually produced, so
+        // the counts always add up to the pool size mentioned in the message.
+        val logMessage = "Rolled ${roll.bucket.dicePoolSize} dice ${roll.additions}"
 
         _pendingTotals.update { initialBucket.dice }
         _additions.update { roll.additions }

@@ -1,5 +1,6 @@
 package dk.blekinge.dicerolla
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -77,4 +79,27 @@ class MainActivityTest {
             .onNode(hasText("Dice pool:", substring = true) and hasText(", selected dice: 0", substring = true))
             .assertIsDisplayed()
     }
+
+    @Test
+    fun logReportsTheOutcomeOfTheRoll() {
+        composeTestRule.setContent { DiceApp() }
+
+        rollThirtyThree()
+
+        // The log entry is written when the roll settles, two seconds after it.
+        composeTestRule.waitUntil(timeoutMillis = 10_000) {
+            logText().contains("Rolled 33 dice")
+        }
+
+        // The logged dice are the result of the roll, so they must add up to the
+        // pool that was rolled, not the empty totals from before the roll.
+        val loggedDice = Regex("=(\\d+)").findAll(logText()).sumOf { it.groupValues[1].toInt() }
+        assertEquals(33, loggedDice)
+    }
+
+    /** Text of the rolling log, empty while nothing has been logged yet. */
+    private fun logText(): String = composeTestRule
+        .onAllNodes(hasText("Rolled", substring = true))
+        .fetchSemanticsNodes()
+        .joinToString(separator = "\n") { it.config[SemanticsProperties.Text].joinToString() }
 }
