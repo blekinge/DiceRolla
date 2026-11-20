@@ -1,46 +1,12 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
-
-buildscript {
-    ext {
-        agp_version = '9.5.2'
-        kotlin_version = '2.4.10'
-        lifecycle_version = '2.10.0'
-        activity_version = '1.13.0'
-    }
-    repositories {
-        mavenCentral()
-        google()
-    }
-
-    dependencies {
-        classpath "com.android.tools.build:gradle:$agp_version"
-        classpath "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:$kotlin_version"
-
-        // NOTE: Do not place your application dependencies here; they belong
-        // in the individual module build.gradle files
-    }
-}
-
+// Versions live in gradle/libs.versions.toml.
 plugins {
-    id "org.jetbrains.kotlin.jvm" version "${kotlin_version}"
-
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.compose) apply false
 }
 
 allprojects {
-    repositories {
-        mavenCentral()
-        google()
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs << "-Xlint:unchecked" << "-Xlint:deprecation"
     }
 }
-
-allprojects {
-    tasks.withType(JavaCompile).tap {
-        configureEach {
-            options.compilerArgs << "-Xlint:unchecked" << "-Xlint:deprecation"
-        }
-    }
-}
-
-//tasks.register('clean', Delete) {
-//    delete rootProject.buildDir
-//}

@@ -4,7 +4,7 @@ import kotlin.collections.ArrayList
 
 class CircularList<Type> : ArrayList<Type> {
 
-    constructor(c: Collection<Type?>) : super(c)
+    constructor(c: Collection<Type>) : super(c)
     constructor() : super()
 
     override fun get(index: Int): Type {
