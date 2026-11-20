@@ -22,5 +22,6 @@
     <string name="DiceFace_2">2</string>
     <string name="DiceFace_1">1</string>
     <string name="buckets">buckets</string>
+    <string name="D6_label">D6</string>
 
 </resources>

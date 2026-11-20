@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,14 +35,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toIntRect
 import androidx.navigation.NavHostController
+import java.util.Locale
 
 @Composable
 fun ResultsScreen(
-    viewModel: DiceViewModel, navController: NavHostController // 👈 ADD THIS PARAMETER
+    viewModel: DiceViewModel, navController: NavHostController
 ) {
     val bucket by viewModel.bucket.collectAsState()
 
@@ -49,11 +52,26 @@ fun ResultsScreen(
         Text("No results yet!")
         return
     }
+    val b = bucket!!
+
+    val additions by viewModel.additions.collectAsState()
+    val pendingTotals by viewModel.pendingTotals.collectAsState()
+    val settled by viewModel.settled.collectAsState()
+    val log by viewModel.log.collectAsState()
 
     val selectedIds = rememberSaveable { mutableStateOf(emptySet<Int>()) } // NEW
 
+    // A new roll clears the selection, mirroring how the View version restarts the screen.
+    LaunchedEffect(b) { selectedIds.value = emptySet() }
+
+    val selectedDice = D6.entries.filter { it.ordinal in selectedIds.value }.toSet()
+    val selectedCount = selectedDice.sumOf { b.dice.getOrDefault(it, 0) }
+
     Column(modifier = Modifier.padding(16.dp)) {
-        Text("Rolled ${bucket?.dicePoolSize} Dice", style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.dice_pool, b.dice.values.sum(), selectedCount),
+            style = MaterialTheme.typography.titleMedium
+        )
         Spacer(modifier = Modifier.height(8.dp))
 
         //        https://medium.com/androiddevelopers/create-a-photo-grid-with-multiselect-behavior-using-jetpack-compose-9a8d588a9b63
@@ -71,27 +89,50 @@ fun ResultsScreen(
                 item(key = die.ordinal) {
 
                     val selected = selectedIds.value.contains(die.ordinal) // NEW
-                    ImageItem(
-                        die, selected, Modifier.toggleable(
-                            value = selected,
-                            interactionSource = remember { MutableInteractionSource() },
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        ImageItem(
+                            die, selected, Modifier.toggleable(
+                                value = selected,
+                                interactionSource = remember { MutableInteractionSource() },
 //                                indication = null, // do not show a ripple
-                            onValueChange = {
-                                if (it) {
-                                    selectedIds.value += die.ordinal
-                                } else {
-                                    selectedIds.value -= die.ordinal
-                                }
-                            })
-                    )
-                    Text("$count", Modifier.align(Alignment.CenterHorizontally))
+                                onValueChange = {
+                                    if (it) {
+                                        selectedIds.value += die.ordinal
+                                    } else {
+                                        selectedIds.value -= die.ordinal
+                                    }
+                                })
+                        )
+                        // While a roll is pending show "+addition / previous total" and
+                        // settle on the final total, mirroring formatD6Roll()/formatD6().
+                        val countText = if (settled) {
+                            formatD6(count)
+                        } else {
+                            formatD6Roll(additions[die] ?: 0, pendingTotals[die] ?: 0)
+                        }
+                        Text(countText)
+                    }
                 }
             }
         }
 
-
-
         Spacer(modifier = Modifier.height(24.dp))
+        Button(
+            onClick = { viewModel.reroll(selectedDice) },
+            enabled = selectedCount > 0,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.Reroll_button))
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(
+            onClick = { viewModel.rollOnSelected(selectedDice) },
+            enabled = selectedCount > 0,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.Rollon_button))
+        }
+        Spacer(modifier = Modifier.height(8.dp))
         Button(
             onClick = {
                 viewModel.reset()
@@ -100,8 +141,36 @@ fun ResultsScreen(
         ) {
             Text("Roll Again")
         }
+
+        Text(log)
     }
 
+}
+
+private fun formatD6(value: Int): String {
+    return String.format(
+        locale = Locale.getDefault(),
+        format = "%s",
+        when {
+            value == 0 -> "-"
+            else -> value
+        }
+    )
+}
+
+private fun formatD6Roll(addition: Int, value: Int): String {
+    return String.format(
+        locale = Locale.getDefault(),
+        format = "%s\n%s",
+        when {
+            addition == 0 -> " "
+            else -> "+$addition"
+        },
+        when {
+            value == 0 -> "-"
+            else -> value
+        }
+    )
 }
 
 
@@ -166,7 +235,7 @@ private fun ImageItem(
         if (selected) {
             Image(
                 painter = painterResource(die.drawable),
-                contentDescription = die.name,
+                contentDescription = die.ordinal.plus(1).toString(),
                 modifier = Modifier
                     .padding(6.dp)
                     .size(48.dp)
@@ -175,7 +244,7 @@ private fun ImageItem(
         } else {
             Image(
                 painter = painterResource(die.drawable),
-                contentDescription = die.name,
+                contentDescription = die.ordinal.plus(1).toString(),
                 modifier = Modifier
                     .padding(6.dp)
                     .size(48.dp)

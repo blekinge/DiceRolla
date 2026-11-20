@@ -3,6 +3,7 @@ package dk.blekinge.dicerolla
 
 import kotlinx.serialization.Serializable
 import java.util.SortedMap
+import java.util.TreeMap
 
 @Serializable
 data class Bucket(
@@ -10,6 +11,9 @@ data class Bucket(
     val dicePoolSize: Int,
     var randomDicerollIndex: Int
 ) : java.io.Serializable {
+
+    /** The result of a roll: the new per-face additions and the bucket with the additions merged into the totals. */
+    class Roll(val additions: SortedMap<D6, Int>, val bucket: Bucket)
 
     companion object {
         fun create(dicepool: Int = 0, randomDicerollIndex: Int = D6.randomOffset): Bucket {
@@ -27,8 +31,12 @@ data class Bucket(
             )
         }
 
-        fun roll(bucket: Bucket): Bucket {
-            val newRolls = D6.randomDicerolls
+        /**
+         * Rolls [dicePoolSize] dice and merges the result into the existing totals,
+         * mirroring the behavior of Buckets.rollDice() in the View based version.
+         */
+        fun roll(bucket: Bucket): Roll {
+            val additions = D6.randomDicerolls
                 .subList(
                     bucket.randomDicerollIndex,
                     bucket.dicePoolSize.let { bucket.randomDicerollIndex += it; bucket.randomDicerollIndex }
@@ -48,7 +56,30 @@ data class Bucket(
                 .fold(0) { acc, item -> acc + item.second }
                 .toSortedMap()
 
-            return bucket.copy(dice = newRolls)
+            val merged: SortedMap<D6, Int> = TreeMap(bucket.dice).apply {
+                additions.forEach { (d6, count) -> merge(d6, count) { a, b -> a + b } }
+            }
+
+            return Roll(additions, bucket.copy(dice = merged))
+        }
+
+        /**
+         * Keeps the totals for unselected faces, zeroes the selected ones and makes
+         * their previous total the new pool size - mirrors the Reroll action.
+         */
+        fun rerollSelected(bucket: Bucket, selected: Set<D6>): Bucket {
+            val dice = TreeMap(bucket.dice)
+            val rerollPool = selected.sumOf { dice.replace(it, 0) ?: 0 }
+            return bucket.copy(dice = dice, dicePoolSize = rerollPool)
+        }
+
+        /**
+         * Starts a fresh bucket with a pool equal to the total of the selected
+         * faces - mirrors the Roll on action.
+         */
+        fun rollOnSelected(bucket: Bucket, selected: Set<D6>): Bucket {
+            val selectedPool = selected.sumOf { bucket.dice.getOrDefault(it, 0) }
+            return create(dicepool = selectedPool, randomDicerollIndex = bucket.randomDicerollIndex)
         }
     }
 }
