@@ -1,16 +1,14 @@
 // Bucket.kt
 package dk.blekinge.dicerolla
 
-import kotlinx.serialization.Serializable
 import java.util.SortedMap
 import java.util.TreeMap
 
-@Serializable
 data class Bucket(
     val dice: SortedMap<D6, Int>,
     val dicePoolSize: Int,
     var randomDicerollIndex: Int
-) : java.io.Serializable {
+) {
 
     /** The result of a roll: the new per-face additions and the bucket with the additions merged into the totals. */
     class Roll(val additions: SortedMap<D6, Int>, val bucket: Bucket)

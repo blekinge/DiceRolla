@@ -3,10 +3,6 @@ plugins {
     id 'com.android.application'
     id("org.jetbrains.kotlin.plugin.compose")
 
-    // Kotlin serialization plugin for type safe routes and navigation arguments
-    id 'org.jetbrains.kotlin.plugin.serialization' version '2.0.21'
-    id("org.jetbrains.kotlin.plugin.parcelize")
-
 }
 
 
@@ -72,8 +68,9 @@ dependencies {
     androidTestImplementation composeBom
 
 
-    // ADD THIS LINE FOR ACTIVITY-COMPOSE DEPENDENCY
-    implementation "androidx.activity:activity-compose"
+    // Not managed by the Compose BOM; pinned so it does not silently follow
+    // transitive versions (navigation-compose requested 1.8.0/1.8.2 before).
+    implementation "androidx.activity:activity-compose:${activity_version}"
     // Core Compose libraries
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.ui:ui-graphics'

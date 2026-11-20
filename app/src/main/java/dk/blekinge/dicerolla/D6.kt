@@ -1,13 +1,12 @@
 package dk.blekinge.dicerolla
 
-import java.io.Serializable
 import java.util.Date
 import java.util.Random
 import java.util.function.IntFunction
 import java.util.function.Supplier
 import java.util.stream.Collectors
 
-enum class D6(val drawable: Int) : Comparable<D6?>, Serializable {
+enum class D6(val drawable: Int) : Comparable<D6?> {
     R1(R.drawable.d1),
 
     R2(R.drawable.d2),
