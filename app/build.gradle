@@ -4,6 +4,16 @@ plugins {
     alias(libs.plugins.ktfmt)
 }
 
+// Release signing lives on the developer machine only: drop a keystore.properties
+// (storeFile, keyAlias, keyPassword, storePassword) next to settings.gradle to
+// sign release builds. Without it the release stays unsigned, which is what
+// CI and the F-Droid build servers want; they sign with their own keys.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+if (keystorePropertiesFile.canRead()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
 android {
     namespace = "dk.blekinge.dicerolla"
     compileSdk = 37
@@ -21,10 +31,23 @@ android {
         versionName = "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.canRead()) {
+                storeFile = rootProject.file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropertiesFile.canRead()) {
+                signingConfig = signingConfigs.getByName('release')
+            }
         }
     }
     buildFeatures {
