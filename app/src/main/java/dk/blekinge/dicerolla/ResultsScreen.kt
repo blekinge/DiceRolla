@@ -140,7 +140,7 @@ fun ResultsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
         RollingLog(
-            log = log,
+            entries = log,
             scrollState = logScrollState,
             // Capped at its share of the screen rather than filled: an empty or
             // short log stays small, a long one stops growing and scrolls.
@@ -246,8 +246,7 @@ private fun RollActionButtons(
  * gap, so the totals stay visibly attached to the action they belong to.
  */
 @Composable
-private fun RollingLog(log: String, scrollState: ScrollState, modifier: Modifier = Modifier) {
-    val entries = remember(log) { logEntries(log) }
+private fun RollingLog(entries: List<LogEntry>, scrollState: ScrollState, modifier: Modifier = Modifier) {
     // A SelectionContainer makes the log selectable: long press a line and the
     // words can be marked, adjusted and copied, across entries if wanted.
     SelectionContainer(
@@ -259,14 +258,16 @@ private fun RollingLog(log: String, scrollState: ScrollState, modifier: Modifier
                 .verticalScroll(scrollState)
                 .testTag(LOG_TEXT_TAG)
                 // Expose the whole log as one text node, the way a single Text did.
-                .semantics { text = AnnotatedString(log) }
+                .semantics {
+                    text = AnnotatedString(entries.flatMap { it.lines() }.joinToString("\n"))
+                }
         ) {
-            entries.forEachIndexed { index, (action, totals) ->
+            entries.forEachIndexed { index, entry ->
                 if (index > 0) {
                     Spacer(modifier = Modifier.height(ENTRY_GAP))
                 }
-                Text(action)
-                totals.forEach { total ->
+                Text(entry.action)
+                entry.totals.forEach { total ->
                     Text(
                         total,
                         textAlign = TextAlign.End,
@@ -277,18 +278,6 @@ private fun RollingLog(log: String, scrollState: ScrollState, modifier: Modifier
         }
     }
 }
-
-/** Splits the log text into entries: an action line plus its totals lines. */
-private fun logEntries(log: String): List<Pair<String, List<String>>> =
-    buildList<Pair<String, MutableList<String>>> {
-        log.split("\n").forEach { line ->
-            if (line.startsWith("{") && isNotEmpty()) {
-                last().second.add(line)
-            } else {
-                add(line to mutableListOf<String>())
-            }
-        }
-    }
 
 private fun formatD6(value: Int): String {
     return String.format(

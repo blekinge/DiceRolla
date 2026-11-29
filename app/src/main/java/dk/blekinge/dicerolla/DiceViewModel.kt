@@ -58,8 +58,8 @@ class DiceViewModel : ViewModel() {
         get() = _settled.asStateFlow()
 
     /** The rolling log, mirroring the Log TextView of the View version. */
-    private val _log = MutableStateFlow("")
-    val log: StateFlow<String>
+    private val _log = MutableStateFlow<List<LogEntry>>(emptyList())
+    val log: StateFlow<List<LogEntry>>
         get() = _log.asStateFlow()
 
     /** True while there is a roll that can be undone. */
@@ -70,8 +70,11 @@ class DiceViewModel : ViewModel() {
     /** The state to go back to when a roll is undone, oldest first. */
     private val rollHistory = mutableListOf<RollSnapshot>()
 
+    /** Screen state before a roll: what back/undo has to restore. */
+    private class RollSnapshot(val bucket: Bucket, val log: List<LogEntry>)
+
     /** Log message of the roll that is still waiting to settle. */
-    private var pendingLog: String? = null
+    private var pendingLog: LogEntry? = null
 
     /**
      * Bumped whenever the dice selection on the results screen should be cleared,
@@ -82,9 +85,6 @@ class DiceViewModel : ViewModel() {
         get() = _selectionCleared.asStateFlow()
 
     private var settleJob: Job? = null
-
-    /** Screen state before a roll: what back/undo has to restore. */
-    private class RollSnapshot(val bucket: Bucket, val log: String)
 
     /** How a roll came about: the choice the player made on screen. */
     enum class RollAction { ROLL, REROLL, ROLL_ON }
@@ -154,7 +154,7 @@ class DiceViewModel : ViewModel() {
         _selectionCleared.update { it + 1 }
         // The View version opened a new activity for every roll, so the log
         // started empty each time; the shared view model has to clear it instead.
-        _log.update { "" }
+        _log.update { emptyList() }
         _bucket.update { null }
         _additions.update { emptyMap() }
         _pendingTotals.update { emptyMap() }
@@ -176,11 +176,13 @@ class DiceViewModel : ViewModel() {
         // prefixed by the choice that led to the roll.
         val selected = pendingSelected
         pendingSelected = emptySet()
-        // The totals go on their own line under the action, which ResultsScreen
-        // right aligns so they read as belonging to that action and not to the
-        // next entry.
-        val logMessage = "${describeAction(action, selected, roll.bucket.dicePoolSize)}:\n${roll.additions}"
-        pendingLog = logMessage
+        // The totals are kept as lines of their own so ResultsScreen can right
+        // align them under the action, making them read as belonging to that
+        // action and not to the next entry.
+        pendingLog = LogEntry(
+            action = "${describeAction(action, selected, roll.bucket.dicePoolSize)}:",
+            totals = listOf(roll.additions.toString())
+        )
 
         // Only rolls made on the results screen can be undone there; going back
         // from the first roll leaves for the home screen, like in the View version.
@@ -201,10 +203,9 @@ class DiceViewModel : ViewModel() {
     }
 
     private fun flushPendingLog() {
-        pendingLog?.let { message ->
+        pendingLog?.let { entry ->
             pendingLog = null
-            // No leading blank line before the first entry.
-            _log.update { if (it.isEmpty()) message else "$it\n$message" }
+            _log.update { it + entry }
         }
     }
 
