@@ -15,7 +15,8 @@ android {
     defaultConfig {
         applicationId = "dk.blekinge.dicerolla"
         minSdk = 34
-        targetSdk = 35
+        // Play only accepts new apps and updates targeting 36 since 31 Aug 2026.
+        targetSdk = 36
         versionCode 1
         versionName = "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
