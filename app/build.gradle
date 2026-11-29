@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ktfmt)
 }
 
 android {
@@ -93,6 +94,18 @@ dependencies {
     testRuntimeOnly libs.junit.jupiter.engine
     testRuntimeOnly libs.junit.platform.launcher
     testImplementation libs.assertj.core
+}
+
+ktfmt {
+    // Same style the sources were reformatted with: 2 space indents, 100 column
+    // limit and managed trailing commas, the Kotlin counterpart of AOSP Java.
+    // (kotlinLangStyle would be the 4 space one.)
+    googleStyle()
+}
+
+// Make the style part of a normal check, so it can't silently drift.
+tasks.named("check") {
+    dependsOn("ktfmtCheck")
 }
 
 tasks.withType(Test).configureEach {

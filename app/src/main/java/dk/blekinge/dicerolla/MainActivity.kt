@@ -31,9 +31,7 @@ class MainActivity : ComponentActivity() {
     // recents). Say so out loud, and let the Scaffold below keep the content
     // clear of them.
     enableEdgeToEdge()
-    setContent {
-      DiceApp()
-    }
+    setContent { DiceApp() }
   }
 }
 

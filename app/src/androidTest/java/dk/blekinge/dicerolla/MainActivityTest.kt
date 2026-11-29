@@ -67,9 +67,7 @@ class MainActivityTest {
   private fun loggedRolls(): List<String> =
     logText()
       .lineSequence()
-      .filter {
-        it.startsWith("Roll ") || it.startsWith("Reroll ") || it.startsWith("Roll on ")
-      }
+      .filter { it.startsWith("Roll ") || it.startsWith("Reroll ") || it.startsWith("Roll on ") }
       .toList()
 
   /** True when [entry] has been written to the log. */
@@ -120,7 +118,7 @@ class MainActivityTest {
 
     composeTestRule
       .onNode(
-        hasText("Dice pool:", substring = true) and hasText(", selected dice: 0", substring = true)
+        hasText("Dice pool:", substring = true) and hasText(", selected dice: 0", substring = true),
       )
       .assertIsDisplayed()
   }
@@ -132,9 +130,7 @@ class MainActivityTest {
     rollThirtyThree()
 
     // The log entry is written when the roll settles, two seconds after it.
-    composeTestRule.waitUntil(timeoutMillis = 10_000) {
-      logText().contains("Roll 33d6:")
-    }
+    composeTestRule.waitUntil(timeoutMillis = 10_000) { logText().contains("Roll 33d6:") }
 
     // The logged dice are the result of the roll, so they must add up to the
     // pool that was rolled, not the empty totals from before the roll.
@@ -238,7 +234,7 @@ class MainActivityTest {
   /** Text of the rolling log, empty while nothing has been logged yet. */
   private fun logText(): String =
     composeTestRule.onAllNodes(hasTestTag(LOG_TEXT_TAG)).fetchSemanticsNodes().joinToString(
-      separator = "\n"
+      separator = "\n",
     ) {
       it.config[SemanticsProperties.Text].joinToString()
     }

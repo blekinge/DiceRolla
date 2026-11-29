@@ -55,7 +55,7 @@ data class Bucket(
               D6.R4 to 0,
               D6.R5 to 0,
               D6.R6 to 0,
-            )
+            ),
           )
           .groupingBy { it.first }
           .fold(0) { acc, item -> acc + item.second }

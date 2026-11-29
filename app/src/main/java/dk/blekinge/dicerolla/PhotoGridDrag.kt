@@ -27,9 +27,7 @@ fun Modifier.photoGridDragHandler(
     // over a visible item.
     fun LazyGridState.gridItemKeyAtPosition(hitPoint: Offset): Int? =
       layoutInfo.visibleItemsInfo
-        .find { itemInfo ->
-          itemInfo.size.toIntRect().contains(hitPoint.round() - itemInfo.offset)
-        }
+        .find { itemInfo -> itemInfo.size.toIntRect().contains(hitPoint.round() - itemInfo.offset) }
         ?.key as? Int
 
     // The item the drag started on decides whether the drag adds to or removes

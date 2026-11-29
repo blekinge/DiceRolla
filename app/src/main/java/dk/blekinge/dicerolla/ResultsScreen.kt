@@ -85,9 +85,7 @@ fun ResultsScreen(
   // Back steps through the rolls: it undoes the last reroll while there is one
   // to undo. Once there is nothing left, the system handles back as usual and
   // returns to the home screen.
-  BackHandler(enabled = canUndo) {
-    viewModel.undo()
-  }
+  BackHandler(enabled = canUndo) { viewModel.undo() }
 
   val selectedIds = rememberSaveable { mutableStateOf(emptySet<Int>()) }
 
@@ -268,9 +266,7 @@ private fun RollingLog(
           .verticalScroll(scrollState)
           .testTag(LOG_TEXT_TAG)
           // Expose the whole log as one text node, the way a single Text did.
-          .semantics {
-            text = AnnotatedString(entries.flatMap { it.lines() }.joinToString("\n"))
-          }
+          .semantics { text = AnnotatedString(entries.flatMap { it.lines() }.joinToString("\n")) },
     ) {
       entries.forEachIndexed { index, entry ->
         if (index > 0) {

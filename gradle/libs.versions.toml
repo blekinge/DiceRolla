@@ -3,6 +3,7 @@
 
 [versions]
 agp = "9.5.3"
+ktfmtGradle = "0.28.0"
 kotlin = "2.4.21"
 activityCompose = "1.13.0"
 composeBom = "2026.11.01"
@@ -44,4 +45,6 @@ espresso-core = { group = "androidx.test.espresso", name = "espresso-core", vers
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+# ktfmt for Gradle: ktfmtCheck/ktfmtFormat tasks, wraps ktfmt 0.65
+ktfmt = { id = "com.ncorti.ktfmt.gradle", version.ref = "ktfmtGradle" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
