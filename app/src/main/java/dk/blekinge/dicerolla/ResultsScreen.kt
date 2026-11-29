@@ -45,7 +45,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import java.util.Locale
 
 const val LOG_TEXT_TAG = "rollingLog"
 
@@ -279,31 +278,11 @@ private fun RollingLog(entries: List<LogEntry>, scrollState: ScrollState, modifi
     }
 }
 
-private fun formatD6(value: Int): String {
-    return String.format(
-        locale = Locale.getDefault(),
-        format = "%s",
-        when {
-            value == 0 -> "-"
-            else -> value
-        }
-    )
-}
+private fun formatD6(value: Int): String =
+    if (value == 0) "-" else value.toString()
 
-private fun formatD6Roll(addition: Int, value: Int): String {
-    return String.format(
-        locale = Locale.getDefault(),
-        format = "%s\n%s",
-        when {
-            addition == 0 -> " "
-            else -> "+$addition"
-        },
-        when {
-            value == 0 -> "-"
-            else -> value
-        }
-    )
-}
+private fun formatD6Roll(addition: Int, value: Int): String =
+    "${if (addition == 0) " " else "+$addition"}\n${formatD6(value)}"
 
 @Composable
 private fun DieItem(
