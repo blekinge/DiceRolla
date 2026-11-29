@@ -1,5 +1,11 @@
 # DiceRolla
 
+A dice-pool roller for tabletop wargames: roll one d6 per attack, select the
+dice that failed a to-hit roll and reroll them, then roll on with the dice that
+hit to get the wounds through. Nothing in the app knows about any particular
+game's rules; the dice pool, the selection and the reroll/roll-on steps are the
+mechanics, and the phases are up to the player.
+
 Jetpack Compose rewrite of the DiceRolla dice-pool roller. All UI is built in
 Compose (`MainActivity.kt` hosts a `NavHost` with `HomeScreen` and
 `ResultsScreen`); the dice model (`Bucket`, `D6`, `CircularList`) is shared with
@@ -12,8 +18,8 @@ the Views-based `DiceRolla_master` branch and is UI-agnostic.
   immutable and re-rolling the same bucket replays the same outcome. This is
   what makes rerolls reproducible and lets the back button undo the last reroll.
 * `DiceViewModel` holds the dice pool, the rolled bucket, the selection and the
-  roll log, and keeps every user-visible roll for one second before adding the
-  result to the log (the "settle" delay the spinner covers).
+  roll log, and keeps every user-visible roll on screen for `SETTLE_DELAY_MS`
+  before adding the result to the log (the "settle" delay the spinner covers).
 * Tapping a die selects it; dragging across the grid selects a range. Selected
   dice reroll when the button is tapped; the system back button undoes the most
   recent reroll.

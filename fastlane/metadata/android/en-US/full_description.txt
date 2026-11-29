@@ -1,11 +1,17 @@
-DiceRolla rolls a pool of six-sided dice and lets you play with the result.
+DiceRolla rolls a pool of six-sided dice and lets you play with the result, for
+tabletop wargames where you roll one die per attack and then work with what came
+up.
 
-* Enter any dice pool and roll it in one go.
-* Tap a dice face to select it, or drag across the grid to select a range.
-* Reroll selected: reroll just the dice you picked, added to the previous result.
-* Roll on with selected: keep adding to the selected dice over and over.
-* The rolling log keeps every roll you made, with the totals of each entry;
-  the log text is selectable and copyable.
+* Enter any dice pool and roll it all at once.
+* Tap a die to select it, or drag across the grid to select whole faces at once:
+  select every 1 to reroll them, or every 3, 4, 5 and 6 to keep your successes.
+* Reroll selected: replace the dice you picked with a fresh roll.
+* Roll on with selected: roll again using the number of dice you selected, and
+  add the result on top, so successes can be carried into the next step.
+* A typical sequence: roll one die per attack, reroll the 1s, then roll on with
+  the dice that hit to find out how many wounds come through.
+* The rolling log keeps every roll you made, with the total of each entry, so
+  you can read the whole chain back. The log text is selectable and copyable.
 * Undo the last reroll with the system back button.
 
 No ads, no tracking, no network, no account: the dice are all there is.
