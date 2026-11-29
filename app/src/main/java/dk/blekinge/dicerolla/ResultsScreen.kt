@@ -159,6 +159,14 @@ private fun DiceGrid(
     pendingTotals: Map<D6, Int>,
     modifier: Modifier = Modifier,
 ) {
+    /** The settled count under a die: a dash instead of zero, the number otherwise. */
+    fun formatD6(value: Int): String =
+        if (value == 0) "-" else value.toString()
+
+    /** The unsettled count under a die: the addition over the total from before the roll. */
+    fun formatD6Roll(addition: Int, value: Int): String =
+        "${if (addition == 0) " " else "+$addition"}\n${formatD6(value)}"
+
     val state = rememberLazyGridState()
 
     LazyVerticalGrid(
@@ -206,14 +214,6 @@ private fun DiceGrid(
         }
     }
 }
-
-/** The settled count under a die: a dash instead of zero, the number otherwise. */
-private fun formatD6(value: Int): String =
-    if (value == 0) "-" else value.toString()
-
-/** The unsettled count under a die: the addition over the total from before the roll. */
-private fun formatD6Roll(addition: Int, value: Int): String =
-    "${if (addition == 0) " " else "+$addition"}\n${formatD6(value)}"
 
 /** The three rolls the results screen offers, the two selection driven ones first. */
 @Composable
