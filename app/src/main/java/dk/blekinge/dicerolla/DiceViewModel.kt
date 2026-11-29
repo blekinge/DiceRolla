@@ -117,6 +117,14 @@ class DiceViewModel : ViewModel() {
         }
     }
 
+    /** Cancels the roll that is still settling, so its pending log and additions are dropped. */
+    private fun clearPendingRoll() {
+        settleJob?.cancel()
+        settleJob = null
+        pendingLog = null
+        pendingSelected = emptySet()
+    }
+
     /**
      * Goes back to the state before the last roll, so the same dice come up again
      * when the roll is repeated: the restored bucket still points at its own
@@ -127,10 +135,7 @@ class DiceViewModel : ViewModel() {
     fun undo(): Boolean {
         val snapshot = rollHistory.removeLastOrNull() ?: return false
 
-        settleJob?.cancel()
-        settleJob = null
-        pendingLog = null
-        pendingSelected = emptySet()
+        clearPendingRoll()
 
         _bucket.update { snapshot.bucket }
         _log.update { snapshot.log }
@@ -143,10 +148,7 @@ class DiceViewModel : ViewModel() {
     }
 
     fun reset() {
-        settleJob?.cancel()
-        settleJob = null
-        pendingLog = null
-        pendingSelected = emptySet()
+        clearPendingRoll()
         rollHistory.clear()
         _canUndo.update { false }
         _selectionCleared.update { it + 1 }
@@ -160,9 +162,10 @@ class DiceViewModel : ViewModel() {
     }
 
     private fun startRoll(initialBucket: Bucket, action: RollAction = RollAction.ROLL) {
-        settleJob?.cancel()
         // A new roll may start before the previous one has settled and logged;
         // write that log entry now instead of dropping it.
+        settleJob?.cancel()
+        settleJob = null
         flushPendingLog()
 
         val roll = Bucket.roll(initialBucket)

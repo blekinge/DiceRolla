@@ -3,6 +3,7 @@ package dk.blekinge.dicerolla
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -39,9 +40,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -73,11 +74,12 @@ fun ResultsScreen(
 ) {
     val bucket by viewModel.bucket.collectAsState()
 
-    if (bucket == null) {
+    // Nothing has been rolled yet (or the session was reset): show the placeholder.
+    val b = bucket
+    if (b == null) {
         Text(stringResource(R.string.no_results))
         return
     }
-    val b = bucket!!
 
     val additions by viewModel.additions.collectAsState()
     val pendingTotals by viewModel.pendingTotals.collectAsState()
@@ -120,135 +122,183 @@ fun ResultsScreen(
         )
         Spacer(modifier = Modifier.height(8.dp))
 
-        //        https://medium.com/androiddevelopers/create-a-photo-grid-with-multiselect-behavior-using-jetpack-compose-9a8d588a9b63
-
-        val state = rememberLazyGridState()
-
-        LazyVerticalGrid(
-            state = state,
-            columns = GridCells.Fixed(6),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            // Only as tall as the dice it holds, so the space under the buttons is
-            // left for the log instead of being taken by an empty grid.
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .photoGridDragHandler(state, selectedIds)
-        ) {
-            bucket?.dice?.forEach { (die, count) ->
-                item(key = die.ordinal) {
-
-                    val selected = selectedIds.value.contains(die.ordinal) // NEW
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        ImageItem(
-                            die, selected, Modifier.toggleable(
-                                value = selected,
-                                interactionSource = remember { MutableInteractionSource() },
-//                                indication = null, // do not show a ripple
-                                onValueChange = {
-                                    if (it) {
-                                        selectedIds.value += die.ordinal
-                                    } else {
-                                        selectedIds.value -= die.ordinal
-                                    }
-                                })
-                        )
-                        // While a roll is pending show "+addition / previous total" and
-                        // settle on the final total, mirroring formatD6Roll()/formatD6().
-                        val countText = if (settled) {
-                            formatD6(count)
-                        } else {
-                            formatD6Roll(additions[die] ?: 0, pendingTotals[die] ?: 0)
-                        }
-                        Text(
-                            countText,
-                            maxLines = 2,
-                            // Two lines are reserved: the pending text needs two, the
-                            // settled total one, so the row, the dice and the buttons
-                            // below stay put while a roll settles.
-                            modifier = Modifier.heightIn(min = COUNT_TEXT_HEIGHT)
-                        )
-                    }
-                }
-            }
-        }
+        DiceGrid(
+            bucket = b,
+            selectedIds = selectedIds,
+            settled = settled,
+            additions = additions,
+            pendingTotals = pendingTotals,
+            // Only as tall as the dice it holds, so the space under the buttons
+            // is left for the log instead of being taken by an empty grid.
+            modifier = Modifier.weight(1f, fill = false),
+        )
 
         Spacer(modifier = Modifier.height(24.dp))
-        Button(
-            onClick = { viewModel.reroll(selectedDice) },
-            enabled = selectedCount > 0,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.Reroll_button))
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Button(
-            onClick = { viewModel.rollOnSelected(selectedDice) },
-            enabled = selectedCount > 0,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.Rollon_button))
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Button(
-            onClick = {
+        RollActionButtons(
+            selectedCount = selectedCount,
+            onReroll = { viewModel.reroll(selectedDice) },
+            onRollOn = { viewModel.rollOnSelected(selectedDice) },
+            onRollAgain = {
                 viewModel.reset()
-                navController.popBackStack() // 👈 NAVIGATE BACK
-            }, modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.Roll_again_button))
-        }
+                navController.popBackStack()
+            },
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
-        // Each entry is an action line with its totals on the right aligned line
-        // directly under it, and the next entry starts only after a wider gap:
-        // the totals stay visibly attached to the action they belong to.
-        val entries = remember(log) {
-            buildList<Pair<String, MutableList<String>>> {
-                log.split("\n").forEach { line ->
-                    if (line.startsWith("{") && isNotEmpty()) {
-                        last().second.add(line)
+        RollingLog(
+            log = log,
+            scrollState = logScrollState,
+            // Capped at its share of the screen rather than filled: an empty or
+            // short log stays small, a long one stops growing and scrolls.
+            modifier = Modifier.weight(2f, fill = false),
+        )
+    }
+
+}
+
+/**
+ * The six dice faces with their counts, tap or drag to select faces for a reroll.
+ * Drag selection follows
+ * https://medium.com/androiddevelopers/create-a-photo-grid-with-multiselect-behavior-using-jetpack-compose-9a8d588a9b63
+ */
+@Composable
+private fun DiceGrid(
+    bucket: Bucket,
+    selectedIds: MutableState<Set<Int>>,
+    settled: Boolean,
+    additions: Map<D6, Int>,
+    pendingTotals: Map<D6, Int>,
+    modifier: Modifier = Modifier,
+) {
+    val state = rememberLazyGridState()
+
+    LazyVerticalGrid(
+        state = state,
+        columns = GridCells.Fixed(6),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        modifier = modifier
+            .photoGridDragHandler(state, selectedIds)
+    ) {
+        bucket.dice.forEach { (die, count) ->
+            item(key = die.ordinal) {
+
+                val selected = selectedIds.value.contains(die.ordinal)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    DieItem(
+                        die, selected, Modifier.toggleable(
+                            value = selected,
+                            interactionSource = remember { MutableInteractionSource() },
+                            onValueChange = {
+                                if (it) {
+                                    selectedIds.value += die.ordinal
+                                } else {
+                                    selectedIds.value -= die.ordinal
+                                }
+                            })
+                    )
+                    // While a roll is pending show "+addition / previous total" and
+                    // settle on the final total, mirroring formatD6Roll()/formatD6().
+                    val countText = if (settled) {
+                        formatD6(count)
                     } else {
-                        add(line to mutableListOf<String>())
+                        formatD6Roll(additions[die] ?: 0, pendingTotals[die] ?: 0)
                     }
-                }
-            }
-        }
-        // A SelectionContainer makes the log selectable: long press a line and the
-        // words can be marked, adjusted and copied, across entries if wanted.
-        SelectionContainer(
-            modifier = Modifier
-                // Capped at its share of the screen rather than filled: an empty or
-                // short log stays small, a long one stops growing and scrolls.
-                .weight(2f, fill = false)
-                .fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(logScrollState)
-                    .testTag(LOG_TEXT_TAG)
-                    // Expose the whole log as one text node, the way a single Text did.
-                    .semantics { text = AnnotatedString(log) }
-            ) {
-                entries.forEachIndexed { index, (action, totals) ->
-                    if (index > 0) {
-                        Spacer(modifier = Modifier.height(ENTRY_GAP))
-                    }
-                    Text(action)
-                    totals.forEach { total ->
-                        Text(
-                            total,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+                    Text(
+                        countText,
+                        maxLines = 2,
+                        // Two lines are reserved: the pending text needs two, the
+                        // settled total one, so the row, the dice and the buttons
+                        // below stay put while a roll settles.
+                        modifier = Modifier.heightIn(min = COUNT_TEXT_HEIGHT)
+                    )
                 }
             }
         }
     }
-
 }
+
+/** The three rolls the results screen offers, the two selection driven ones first. */
+@Composable
+private fun RollActionButtons(
+    selectedCount: Int,
+    onReroll: () -> Unit,
+    onRollOn: () -> Unit,
+    onRollAgain: () -> Unit,
+) {
+    Button(
+        onClick = onReroll,
+        enabled = selectedCount > 0,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(stringResource(R.string.Reroll_button))
+    }
+    Spacer(modifier = Modifier.height(8.dp))
+    Button(
+        onClick = onRollOn,
+        enabled = selectedCount > 0,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(stringResource(R.string.Rollon_button))
+    }
+    Spacer(modifier = Modifier.height(8.dp))
+    Button(
+        onClick = onRollAgain,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(stringResource(R.string.Roll_again_button))
+    }
+}
+
+/**
+ * The rolling log: each entry is an action line with its totals on the right
+ * aligned line directly under it, and the next entry starts only after a wider
+ * gap, so the totals stay visibly attached to the action they belong to.
+ */
+@Composable
+private fun RollingLog(log: String, scrollState: ScrollState, modifier: Modifier = Modifier) {
+    val entries = remember(log) { logEntries(log) }
+    // A SelectionContainer makes the log selectable: long press a line and the
+    // words can be marked, adjusted and copied, across entries if wanted.
+    SelectionContainer(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .testTag(LOG_TEXT_TAG)
+                // Expose the whole log as one text node, the way a single Text did.
+                .semantics { text = AnnotatedString(log) }
+        ) {
+            entries.forEachIndexed { index, (action, totals) ->
+                if (index > 0) {
+                    Spacer(modifier = Modifier.height(ENTRY_GAP))
+                }
+                Text(action)
+                totals.forEach { total ->
+                    Text(
+                        total,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Splits the log text into entries: an action line plus its totals lines. */
+private fun logEntries(log: String): List<Pair<String, List<String>>> =
+    buildList<Pair<String, MutableList<String>>> {
+        log.split("\n").forEach { line ->
+            if (line.startsWith("{") && isNotEmpty()) {
+                last().second.add(line)
+            } else {
+                add(line to mutableListOf<String>())
+            }
+        }
+    }
 
 private fun formatD6(value: Int): String {
     return String.format(
@@ -275,7 +325,6 @@ private fun formatD6Roll(addition: Int, value: Int): String {
         }
     )
 }
-
 
 fun Modifier.photoGridDragHandler(
     lazyGridState: LazyGridState, selectedIds: MutableState<Set<Int>>
@@ -323,9 +372,8 @@ fun Modifier.photoGridDragHandler(
         })
 }
 
-
 @Composable
-private fun ImageItem(
+private fun DieItem(
     die: D6, selected: Boolean, modifier: Modifier
 ) {
     Surface(
@@ -354,8 +402,9 @@ private fun ImageItem(
                     .border(2.dp, bgColor)
 
             )
-        }
 
+
+        }
 
     }
 }
