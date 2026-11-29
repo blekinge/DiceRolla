@@ -1,13 +1,11 @@
+// Every plugin (AGP, the Compose compiler, Spotless) is published to google()
+// or mavenCentral(), so the Gradle plugin portal is deliberately left out: the
+// build then resolves from the two repositories the F-Droid build servers allow.
 pluginManagement {
     repositories {
         google()
         mavenCentral()
-        gradlePluginPortal()
     }
-}
-
-plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
 // Repositories are declared once here instead of in every build script.
