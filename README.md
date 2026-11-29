@@ -32,6 +32,12 @@ the Views-based `DiceRolla_master` branch and is UI-agnostic.
   counts of the selected faces and zeroes them, leaving the rest of the pool in
   place.
 
+## Design notes
+
+`docs/` holds notes for features that are designed but not built yet.
+`docs/design-extra-dice.md` covers extra dice granted by a rolled face
+("on a 6 you get 1 or more extra dice"), into the current pool or the next one.
+
 ## Build
 
 Dependencies are declared in the Gradle version catalog (`gradle/libs.versions.toml`)
