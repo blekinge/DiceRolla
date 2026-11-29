@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
@@ -38,8 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,8 +44,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
-import androidx.compose.ui.unit.toIntRect
 import androidx.navigation.NavHostController
 import java.util.Locale
 
@@ -156,11 +150,7 @@ fun ResultsScreen(
 
 }
 
-/**
- * The six dice faces with their counts, tap or drag to select faces for a reroll.
- * Drag selection follows
- * https://medium.com/androiddevelopers/create-a-photo-grid-with-multiselect-behavior-using-jetpack-compose-9a8d588a9b63
- */
+/** The six dice faces with their counts, tap or drag to select faces for a reroll. */
 @Composable
 private fun DiceGrid(
     bucket: Bucket,
@@ -324,52 +314,6 @@ private fun formatD6Roll(addition: Int, value: Int): String {
             else -> value
         }
     )
-}
-
-fun Modifier.photoGridDragHandler(
-    lazyGridState: LazyGridState, selectedIds: MutableState<Set<Int>>
-) = pointerInput(Unit) {
-
-    // The key of the photo underneath the pointer. Null if no photo is hit by the pointer.
-    fun LazyGridState.gridItemKeyAtPosition(hitPoint: Offset): Int? =
-        layoutInfo.visibleItemsInfo.find { itemInfo ->
-            itemInfo.size.toIntRect().contains(hitPoint.round() - itemInfo.offset)
-        }?.key as? Int
-
-    var initialKey: Int? = null
-    var currentKey: Int? = null
-    detectDragGestures(
-        onDragStart = { offset: Offset ->
-            lazyGridState.gridItemKeyAtPosition(offset)?.let { key -> // #1
-                initialKey = key
-                currentKey = key
-
-                if (!selectedIds.value.contains(key)) { // #2
-                    selectedIds.value = selectedIds.value + key // #3
-                } else {
-                    selectedIds.value = selectedIds.value - key // #3
-                }
-            }
-        },
-        onDragCancel = { initialKey = null },
-        onDragEnd = { initialKey = null },
-        onDrag = { change, _ ->
-            if (initialKey != null) {
-                // Add or remove photos from selection based on drag position
-                lazyGridState.gridItemKeyAtPosition(change.position)?.let { key ->
-                    if (currentKey != key) {
-                        if (!selectedIds.value.contains(key)) { // #2
-                            selectedIds.value = selectedIds.value + key
-                        } else {
-                            selectedIds.value = selectedIds.value - key
-                        }
-                        currentKey = key
-
-                    }
-                }
-            }
-
-        })
 }
 
 @Composable
