@@ -2,7 +2,7 @@
 # Referenced from the build scripts as libs.<name>, so the module files stay readable.
 
 [versions]
-agp = "9.5.2"
+agp = "9.5.3"
 kotlin = "2.4.21"
 activityCompose = "1.13.0"
 composeBom = "2026.11.01"
