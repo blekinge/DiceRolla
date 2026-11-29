@@ -1,17 +1,26 @@
-DiceRolla rolls a pool of six-sided dice and lets you play with the result, for
-tabletop wargames where you roll one die per attack and then work with what came
-up.
+Rolling 60 dice in a cup is a bad way to make an attack: you pour them out, hunt
+for the 1s, then count everything above your to-hit number before you can do the
+same again for the wounds. DiceRolla takes the reading part off the table. Type
+the number of attacks, roll, and the pool comes back already sorted: the result
+is counts per face, never a page of individual dice to scan, however big the
+pool is.
 
-* Enter any dice pool and roll it all at once.
-* Tap a die to select it, or drag across the grid to select whole faces at once:
-  select every 1 to reroll them, or every 3, 4, 5 and 6 to keep your successes.
-* Reroll selected: replace the dice you picked with a fresh roll.
-* Roll on with selected: roll again using the number of dice you selected, and
-  add the result on top, so successes can be carried into the next step.
-* A typical sequence: roll one die per attack, reroll the 1s, then roll on with
-  the dice that hit to find out how many wounds come through.
-* The rolling log keeps every roll you made, with the total of each entry, so
-  you can read the whole chain back. The log text is selectable and copyable.
+* Enter any dice pool - 5 dice or 100 - and roll it all at once.
+* The result is six counts: how many 1s, 2s, 3s, 4s, 5s and 6s came up. Reading
+  a 60 dice pool is one glance, not a search.
+* Tap a face to select it: one tap on the 1s selects every die showing a 1.
+* Drag across the grid to select several faces at once: drag from 3 to 6 to
+  select all your hits in one motion. The header tells you how many dice that
+  is before you commit.
+* Reroll selected: reroll exactly the dice you selected, like rerolling all the
+  1s. The rest of the pool is untouched.
+* Roll on with selected: roll again with as many dice as you selected, which is
+  how you carry hits into the next step, from to-hit roll to to-wound roll.
+* The rolling log keeps every step with its own totals, so you can read the
+  whole chain back to your opponent. The log text is selectable and copyable.
 * Undo the last reroll with the system back button.
+
+The app knows no game's rules and hard-codes no target numbers: you bring the
+3+ and the 4+, the app keeps the dice and the count.
 
 No ads, no tracking, no network, no account: the dice are all there is.

@@ -1,10 +1,14 @@
 # DiceRolla
 
-A dice-pool roller for tabletop wargames: roll one d6 per attack, select the
-dice that failed a to-hit roll and reroll them, then roll on with the dice that
-hit to get the wounds through. Nothing in the app knows about any particular
-game's rules; the dice pool, the selection and the reroll/roll-on steps are the
-mechanics, and the phases are up to the player.
+A dice-pool roller for tabletop wargames, made because physical dice stop working
+at that scale: a unit with 60 attacks means 60 dice in a cup, which you then have
+to sort, hunt the 1s through, and count against a to-hit number before doing it
+again for the wounds. DiceRolla keeps the pool as counts per face - six numbers,
+whatever the pool size - so reading it is a glance and selecting "all the 1s" or
+"all the 3+" is one tap or one drag. Then reroll exactly those dice, or roll on
+with the dice that hit to get the wounds through. Nothing in the app knows about
+any particular game's rules; the dice pool, the selection and the reroll/roll-on
+steps are the mechanics, and the phases are up to the player.
 
 Jetpack Compose rewrite of the DiceRolla dice-pool roller. All UI is built in
 Compose (`MainActivity.kt` hosts a `NavHost` with `HomeScreen` and
@@ -13,16 +17,20 @@ the Views-based `DiceRolla_master` branch and is UI-agnostic.
 
 ## How it works
 
-* A bucket is a list of D6 dice plus an index into a fixed list of 100 pre-made
-  rolls (`D6.randomDicerolls`). Rolling moves the index forward, so a bucket is
+* A bucket holds a count per D6 face (`SortedMap<D6, Int>`), not one entry per
+  die, plus an index into a fixed list of 1,000,000 pre-made rolls
+  (`D6.randomDicerolls`). Rolling moves the index forward, so a bucket is
   immutable and re-rolling the same bucket replays the same outcome. This is
   what makes rerolls reproducible and lets the back button undo the last reroll.
 * `DiceViewModel` holds the dice pool, the rolled bucket, the selection and the
   roll log, and keeps every user-visible roll on screen for `SETTLE_DELAY_MS`
   before adding the result to the log (the "settle" delay the spinner covers).
-* Tapping a die selects it; dragging across the grid selects a range. Selected
-  dice reroll when the button is tapped; the system back button undoes the most
-  recent reroll.
+* The results grid always has six cells: one per face, with its count below it.
+  Tapping a cell selects that face - every die showing it - and dragging across
+  the grid selects a range of faces, so "reroll the 1s" is one tap and "keep
+  everything 3+" is one drag. `Bucket.rerollSelected` then sets the pool to the
+  counts of the selected faces and zeroes them, leaving the rest of the pool in
+  place.
 
 ## Build
 

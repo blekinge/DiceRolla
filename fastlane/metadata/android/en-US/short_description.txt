@@ -1,1 +1,1 @@
-Dice pool roller for tabletop wargames: reroll failed dice, roll on with hits.
+Roll 60 attacks without touching dice: counts per face, reroll the 1s, roll on.
