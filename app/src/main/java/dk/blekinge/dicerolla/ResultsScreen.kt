@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -213,28 +214,35 @@ fun ResultsScreen(
                 }
             }
         }
-        Column(
+        // A SelectionContainer makes the log selectable: long press a line and the
+        // words can be marked, adjusted and copied, across entries if wanted.
+        SelectionContainer(
             modifier = Modifier
                 // Capped at its share of the screen rather than filled: an empty or
                 // short log stays small, a long one stops growing and scrolls.
                 .weight(2f, fill = false)
                 .fillMaxWidth()
-                .verticalScroll(logScrollState)
-                .testTag(LOG_TEXT_TAG)
-                // Expose the whole log as one text node, the way a single Text did.
-                .semantics { text = AnnotatedString(log) }
         ) {
-            entries.forEachIndexed { index, (action, totals) ->
-                if (index > 0) {
-                    Spacer(modifier = Modifier.height(ENTRY_GAP))
-                }
-                Text(action)
-                totals.forEach { total ->
-                    Text(
-                        total,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(logScrollState)
+                    .testTag(LOG_TEXT_TAG)
+                    // Expose the whole log as one text node, the way a single Text did.
+                    .semantics { text = AnnotatedString(log) }
+            ) {
+                entries.forEachIndexed { index, (action, totals) ->
+                    if (index > 0) {
+                        Spacer(modifier = Modifier.height(ENTRY_GAP))
+                    }
+                    Text(action)
+                    totals.forEach { total ->
+                        Text(
+                            total,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
