@@ -41,6 +41,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.ParagraphStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toIntRect
@@ -189,8 +193,23 @@ fun ResultsScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+        // Each entry is an action line with its totals on the line below it; the
+        // totals line is right aligned so it reads as belonging to the action
+        // above it rather than to the entry that follows.
+        val logText = remember(log) {
+            buildAnnotatedString {
+                log.split("\n").forEachIndexed { index, line ->
+                    if (index > 0) append("\n")
+                    if (line.startsWith("{")) {
+                        withStyle(ParagraphStyle(textAlign = TextAlign.End)) { append(line) }
+                    } else {
+                        append(line)
+                    }
+                }
+            }
+        }
         Text(
-            log,
+            logText,
             modifier = Modifier
                 // Capped at its share of the screen rather than filled: an empty or
                 // short log stays small, a long one stops growing and scrolls.

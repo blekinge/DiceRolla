@@ -170,7 +170,10 @@ class DiceViewModel : ViewModel() {
         // prefixed by the choice that led to the roll.
         val selected = pendingSelected
         pendingSelected = emptySet()
-        val logMessage = "${describeAction(action, selected, roll.bucket.dicePoolSize)}: ${roll.additions}"
+        // The totals go on their own line under the action, which ResultsScreen
+        // right aligns so they read as belonging to that action and not to the
+        // next entry.
+        val logMessage = "${describeAction(action, selected, roll.bucket.dicePoolSize)}:\n${roll.additions}"
         pendingLog = logMessage
 
         // Only rolls made on the results screen can be undone there; going back
@@ -194,7 +197,8 @@ class DiceViewModel : ViewModel() {
     private fun flushPendingLog() {
         pendingLog?.let { message ->
             pendingLog = null
-            _log.update { it + "\n" + message }
+            // No leading blank line before the first entry.
+            _log.update { if (it.isEmpty()) message else "$it\n$message" }
         }
     }
 
