@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -52,7 +53,9 @@ class MainActivityTest {
 
     /** The rolls recorded in the log, oldest first. */
     private fun loggedRolls(): List<String> =
-        logText().lineSequence().filter { it.startsWith("Rolled") }.toList()
+        logText().lineSequence().filter {
+            it.startsWith("Roll ") || it.startsWith("Reroll ") || it.startsWith("Roll on ")
+        }.toList()
 
     /** True when [entry] has been written to the log. */
     private fun hasLogEntry(entry: String) = logText().lineSequence().any { it.contains(entry) }
@@ -113,7 +116,7 @@ class MainActivityTest {
 
         // The log entry is written when the roll settles, two seconds after it.
         composeTestRule.waitUntil(timeoutMillis = 10_000) {
-            logText().contains("Rolled 33 dice")
+            logText().contains("Roll 33d6:")
         }
 
         // The logged dice are the result of the roll, so they must add up to the
@@ -132,7 +135,7 @@ class MainActivityTest {
 
         // Wait for the first roll to settle and be logged: the reroll below is the
         // only entry that back is supposed to take away again.
-        composeTestRule.waitUntil(timeoutMillis = 10_000) { hasLogEntry("Rolled 25 dice") }
+        composeTestRule.waitUntil(timeoutMillis = 10_000) { hasLogEntry("Roll 25d6:") }
         val firstRoll = loggedRolls().single()
 
         // Select the 1s and reroll them.
@@ -160,7 +163,7 @@ class MainActivityTest {
 
     /** Text of the rolling log, empty while nothing has been logged yet. */
     private fun logText(): String = composeTestRule
-        .onAllNodes(hasText("Rolled", substring = true))
+        .onAllNodes(hasTestTag(LOG_TEXT_TAG))
         .fetchSemanticsNodes()
         .joinToString(separator = "\n") { it.config[SemanticsProperties.Text].joinToString() }
 }

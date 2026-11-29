@@ -83,23 +83,35 @@ class DiceViewModel : ViewModel() {
     /** Screen state before a roll: what back/undo has to restore. */
     private class RollSnapshot(val bucket: Bucket, val log: String)
 
+    /** How a roll came about: the choice the player made on screen. */
+    enum class RollAction { ROLL, REROLL, ROLL_ON }
+
+    /** Faces picked for the roll that is about to start, used to describe it in the log. */
+    private var pendingSelected: Set<D6> = emptySet()
+
     /**
      * Starts a session from the home screen: everything the previous one left
      * behind is dropped, like the View version opening a fresh activity.
      */
     fun rollBucket(initialBucket: Bucket) {
         reset()
-        startRoll(initialBucket)
+        startRoll(initialBucket, RollAction.ROLL)
     }
 
     /** Reroll selected: keep unselected totals, reroll what was selected. */
     fun reroll(selected: Set<D6>) {
-        _bucket.value?.let { startRoll(Bucket.rerollSelected(it, selected)) }
+        _bucket.value?.let {
+            pendingSelected = selected
+            startRoll(Bucket.rerollSelected(it, selected), RollAction.REROLL)
+        }
     }
 
     /** Roll on with selected: fresh bucket with a pool equal to the selected total. */
     fun rollOnSelected(selected: Set<D6>) {
-        _bucket.value?.let { startRoll(Bucket.rollOnSelected(it, selected)) }
+        _bucket.value?.let {
+            pendingSelected = selected
+            startRoll(Bucket.rollOnSelected(it, selected), RollAction.ROLL_ON)
+        }
     }
 
     /**
@@ -115,6 +127,7 @@ class DiceViewModel : ViewModel() {
         settleJob?.cancel()
         settleJob = null
         pendingLog = null
+        pendingSelected = emptySet()
 
         _bucket.update { snapshot.bucket }
         _log.update { snapshot.log }
@@ -130,6 +143,7 @@ class DiceViewModel : ViewModel() {
         settleJob?.cancel()
         settleJob = null
         pendingLog = null
+        pendingSelected = emptySet()
         rollHistory.clear()
         _canUndo.update { false }
         _selectionCleared.update { it + 1 }
@@ -142,7 +156,7 @@ class DiceViewModel : ViewModel() {
         _settled.update { true }
     }
 
-    private fun startRoll(initialBucket: Bucket) {
+    private fun startRoll(initialBucket: Bucket, action: RollAction = RollAction.ROLL) {
         settleJob?.cancel()
         // A new roll may start before the previous one has settled and logged;
         // write that log entry now instead of dropping it.
@@ -152,8 +166,11 @@ class DiceViewModel : ViewModel() {
 
         // The View version built this message before rolling, so it logged the
         // totals from before the roll. Log what the roll actually produced, so
-        // the counts always add up to the pool size mentioned in the message.
-        val logMessage = "Rolled ${roll.bucket.dicePoolSize} dice ${roll.additions}"
+        // the counts always add up to the pool size mentioned in the message,
+        // prefixed by the choice that led to the roll.
+        val selected = pendingSelected
+        pendingSelected = emptySet()
+        val logMessage = "${describeAction(action, selected, roll.bucket.dicePoolSize)}: ${roll.additions}"
         pendingLog = logMessage
 
         // Only rolls made on the results screen can be undone there; going back
@@ -178,6 +195,16 @@ class DiceViewModel : ViewModel() {
         pendingLog?.let { message ->
             pendingLog = null
             _log.update { it + "\n" + message }
+        }
+    }
+
+    /** Names the choice that led to a roll, mirroring the button that made it. */
+    private fun describeAction(action: RollAction, selected: Set<D6>, poolSize: Int): String {
+        val faces = selected.sortedBy { it.ordinal }.joinToString(",") { (it.ordinal + 1).toString() }
+        return when (action) {
+            RollAction.ROLL -> "Roll ${poolSize}d6"
+            RollAction.REROLL -> "Reroll $poolSize dice (selected faces $faces)"
+            RollAction.ROLL_ON -> "Roll on with $poolSize dice (selected faces $faces)"
         }
     }
 }

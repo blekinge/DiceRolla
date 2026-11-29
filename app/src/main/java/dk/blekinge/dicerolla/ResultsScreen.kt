@@ -37,11 +37,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toIntRect
 import androidx.navigation.NavHostController
 import java.util.Locale
+
+const val LOG_TEXT_TAG = "rollingLog"
 
 @Composable
 fun ResultsScreen(
@@ -154,7 +157,7 @@ fun ResultsScreen(
             Text(stringResource(R.string.Roll_again_button))
         }
 
-        Text(log)
+        Text(log, modifier = Modifier.testTag(LOG_TEXT_TAG))
     }
 
 }
