@@ -22,7 +22,7 @@ the Views-based `DiceRolla_master` branch and is UI-agnostic.
 
 Dependencies are declared in the Gradle version catalog (`gradle/libs.versions.toml`)
 and referenced by alias from `app/build.gradle`. Requires JDK 21 and a recent
-Android SDK (compileSdk 37.2, minSdk 34).
+Android SDK (compileSdk 37.2, minSdk 24).
 
 ```
 ./gradlew assembleDebug      # build

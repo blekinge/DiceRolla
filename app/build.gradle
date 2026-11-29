@@ -24,7 +24,9 @@ android {
     }
     defaultConfig {
         applicationId = "dk.blekinge.dicerolla"
-        minSdk = 34
+        // 24 is the dependency floor: navigation-runtime 2.10 requires it, and
+        // lint reports no code APIs above it. Compose itself goes lower.
+        minSdk = 24
         // Play only accepts new apps and updates targeting 36 since 31 Aug 2026.
         targetSdk = 36
         versionCode 1
