@@ -17,7 +17,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -82,6 +84,16 @@ fun ResultsScreen(
     val selectedDice = D6.entries.filter { it.ordinal in selectedIds.value }.toSet()
     val selectedCount = selectedDice.sumOf { b.dice.getOrDefault(it, 0) }
 
+    // The log is a box of its own at the bottom of the screen: it never grows past
+    // the space left for it, it scrolls when it is full, and it always scrolls on
+    // to the newest entry as rolls are added.
+    val logScrollState = rememberScrollState()
+    LaunchedEffect(log, logScrollState.maxValue) {
+        if (logScrollState.maxValue > 0) {
+            logScrollState.scrollTo(logScrollState.maxValue)
+        }
+    }
+
     Column(modifier = Modifier.padding(16.dp)) {
         Text(
             stringResource(R.string.dice_pool, b.dice.values.sum(), selectedCount),
@@ -98,7 +110,11 @@ fun ResultsScreen(
             columns = GridCells.Fixed(6),
             verticalArrangement = Arrangement.spacedBy(3.dp),
             horizontalArrangement = Arrangement.spacedBy(3.dp),
-            modifier = Modifier.photoGridDragHandler(state, selectedIds)
+            // Only as tall as the dice it holds, so the space under the buttons is
+            // left for the log instead of being taken by an empty grid.
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .photoGridDragHandler(state, selectedIds)
         ) {
             bucket?.dice?.forEach { (die, count) ->
                 item(key = die.ordinal) {
@@ -157,7 +173,17 @@ fun ResultsScreen(
             Text(stringResource(R.string.Roll_again_button))
         }
 
-        Text(log, modifier = Modifier.testTag(LOG_TEXT_TAG))
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            log,
+            modifier = Modifier
+                // Capped at its share of the screen rather than filled: an empty or
+                // short log stays small, a long one stops growing and scrolls.
+                .weight(2f, fill = false)
+                .fillMaxWidth()
+                .verticalScroll(logScrollState)
+                .testTag(LOG_TEXT_TAG)
+        )
     }
 
 }
