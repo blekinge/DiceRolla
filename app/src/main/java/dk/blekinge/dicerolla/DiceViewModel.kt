@@ -31,8 +31,11 @@ class DiceViewModel : ViewModel() {
     var dicePoolText: String
         get() = _dicePoolText.value
         set(value) {
-            _dicePoolText.value = value
-            dicePool = value.toIntOrNull() ?: 0
+            // A keyboard type is only a hint, so strip anything that isn't a digit:
+            // the pool is always a positive integer (or empty while editing).
+            val digits = value.filter { it.isDigit() }
+            _dicePoolText.value = digits
+            dicePool = digits.toIntOrNull() ?: 0
         }
 
     private val _bucket = MutableStateFlow<Bucket?>(null)
