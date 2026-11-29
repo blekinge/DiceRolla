@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -47,6 +48,13 @@ import androidx.navigation.NavHostController
 import java.util.Locale
 
 const val LOG_TEXT_TAG = "rollingLog"
+
+/**
+ * Room kept for the count under each die: the pending "+addition / previous total"
+ * text needs two lines and the settled total one, so two lines are always reserved
+ * and the row, the dice and the buttons below then stay put while a roll settles.
+ */
+private val COUNT_TEXT_HEIGHT = 34.dp
 
 @Composable
 fun ResultsScreen(
@@ -141,7 +149,14 @@ fun ResultsScreen(
                         } else {
                             formatD6Roll(additions[die] ?: 0, pendingTotals[die] ?: 0)
                         }
-                        Text(countText)
+                        Text(
+                            countText,
+                            maxLines = 2,
+                            // Two lines are reserved: the pending text needs two, the
+                            // settled total one, so the row, the dice and the buttons
+                            // below stay put while a roll settles.
+                            modifier = Modifier.heightIn(min = COUNT_TEXT_HEIGHT)
+                        )
                     }
                 }
             }
