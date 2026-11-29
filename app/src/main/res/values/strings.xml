@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">DiceRoller</string>
+    <string name="app_name">DiceRolla</string>
     <!-- Shown in the app bar on both screens. -->
-    <string name="app_title">Dice Roller</string>
+    <string name="app_title">DiceRolla</string>
 
     <!-- Home screen -->
     <string name="dice_pool_header">Enter Dice Pool Size</string>
