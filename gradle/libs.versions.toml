@@ -3,7 +3,10 @@
 
 [versions]
 agp = "9.5.3"
-ktfmtGradle = "0.28.0"
+# Formatting engine, applied through Spotless (both Apache-2.0 and both on
+# Maven Central, which the F-Droid build servers allowlist).
+ktfmt = "0.65"
+spotless = "8.12.0"
 kotlin = "2.4.21"
 activityCompose = "1.13.0"
 composeBom = "2026.11.01"
@@ -45,6 +48,6 @@ espresso-core = { group = "androidx.test.espresso", name = "espresso-core", vers
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-# ktfmt for Gradle: ktfmtCheck/ktfmtFormat tasks, wraps ktfmt 0.65
-ktfmt = { id = "com.ncorti.ktfmt.gradle", version.ref = "ktfmtGradle" }
+# spotlessCheck/spotlessApply tasks; runs ktfmt (see the ktfmt version above)
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

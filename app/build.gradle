@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ktfmt)
+    alias(libs.plugins.spotless)
 }
 
 // Release signing lives on the developer machine only: drop a keystore.properties
@@ -122,16 +122,22 @@ dependencies {
     testImplementation libs.assertj.core
 }
 
-ktfmt {
-    // Same style the sources were reformatted with: 2 space indents, 100 column
-    // limit and managed trailing commas, the Kotlin counterpart of AOSP Java.
-    // (kotlinLangStyle would be the 4 space one.)
-    googleStyle()
+spotless {
+    kotlin {
+        // Spotless cannot infer the source sets the Android plugin creates,
+        // so name them: main, unit tests and instrumented tests.
+        target 'src/*/java/**/*.kt'
+        // Same style the sources were reformatted with: 2 space indents, 100 column
+        // limit and managed trailing commas, the Kotlin counterpart of AOSP Java.
+        // (kotlinLangStyle would be the 4 space one.) The version is pinned so an
+        // upgrade of Spotless cannot silently reformat the whole tree.
+        ktfmt(libs.versions.ktfmt.get()).googleStyle()
+    }
 }
 
 // Make the style part of a normal check, so it can't silently drift.
 tasks.named("check") {
-    dependsOn("ktfmtCheck")
+    dependsOn("spotlessCheck")
 }
 
 tasks.withType(Test).configureEach {
