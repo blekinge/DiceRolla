@@ -33,6 +33,21 @@ Android SDK (compileSdk 37.2, minSdk 34).
 
 Lint findings that are known and accepted are baselined in `app/lint-baseline.xml`.
 
+## Release
+
+Play takes an app bundle: `./gradlew bundleRelease`. Release signing is optional
+and local: create a `keystore.properties` next to `settings.gradle` with
+`storeFile`, `storePassword`, `keyAlias` and `keyPassword`, and `release` builds
+sign themselves; without it they stay unsigned, so CI and the F-Droid build
+servers (which sign with their own keys) build fine. `keystore.properties` and
+`*.jks` are gitignored. Store listing metadata lives in
+`fastlane/metadata/android/`, which both F-Droid and scripts feeding the Play
+Console can read.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
+
 ## TODO
 
 * [X] Refactor to OO design (no int arrays)
