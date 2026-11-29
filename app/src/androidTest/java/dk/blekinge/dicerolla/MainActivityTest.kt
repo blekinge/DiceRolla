@@ -1,5 +1,6 @@
 package dk.blekinge.dicerolla
 
+import android.os.Build
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager
@@ -195,14 +196,24 @@ class MainActivityTest {
     var density = 1f
     InstrumentationRegistry.getInstrumentation().runOnMainSync {
       val activity = composeTestRule.activity
-      navigationBar =
-        activity
-          .findViewById<ViewGroup>(android.R.id.content)
-          .rootWindowInsets
-          ?.getInsets(WindowInsets.Type.navigationBars())
-          ?.bottom ?: 0
-      screenHeight =
-        activity.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds.height()
+      val content = activity.findViewById<ViewGroup>(android.R.id.content)
+      val windowManager = activity.getSystemService(WindowManager::class.java)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        navigationBar =
+          content.rootWindowInsets?.getInsets(WindowInsets.Type.navigationBars())?.bottom ?: 0
+        screenHeight = windowManager.currentWindowMetrics.bounds.height()
+      } else {
+        // Below API 30 there is no WindowInsets.Type or currentWindowMetrics;
+        // the legacy insets and real display size report the same geometry.
+        @Suppress("DEPRECATION")
+        navigationBar = content.rootWindowInsets?.systemWindowInsetBottom ?: 0
+        @Suppress("DEPRECATION")
+        screenHeight =
+          android.graphics.Point().let { p ->
+            windowManager.defaultDisplay.getRealSize(p)
+            p.y
+          }
+      }
       density = activity.resources.displayMetrics.density
     }
     assertTrue("no navigation bar to test against", navigationBar > 0)
