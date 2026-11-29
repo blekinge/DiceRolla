@@ -41,10 +41,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.ParagraphStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toIntRect
@@ -59,6 +59,12 @@ const val LOG_TEXT_TAG = "rollingLog"
  * and the row, the dice and the buttons below then stay put while a roll settles.
  */
 private val COUNT_TEXT_HEIGHT = 34.dp
+
+/**
+ * Space between two log entries: bigger than the line spacing between an action
+ * and its totals, so the totals read as belonging to the action above them.
+ */
+private val ENTRY_GAP = 10.dp
 
 @Composable
 fun ResultsScreen(
@@ -193,23 +199,21 @@ fun ResultsScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        // Each entry is an action line with its totals on the line below it; the
-        // totals line is right aligned so it reads as belonging to the action
-        // above it rather than to the entry that follows.
-        val logText = remember(log) {
-            buildAnnotatedString {
-                log.split("\n").forEachIndexed { index, line ->
-                    if (index > 0) append("\n")
-                    if (line.startsWith("{")) {
-                        withStyle(ParagraphStyle(textAlign = TextAlign.End)) { append(line) }
+        // Each entry is an action line with its totals on the right aligned line
+        // directly under it, and the next entry starts only after a wider gap:
+        // the totals stay visibly attached to the action they belong to.
+        val entries = remember(log) {
+            buildList<Pair<String, MutableList<String>>> {
+                log.split("\n").forEach { line ->
+                    if (line.startsWith("{") && isNotEmpty()) {
+                        last().second.add(line)
                     } else {
-                        append(line)
+                        add(line to mutableListOf<String>())
                     }
                 }
             }
         }
-        Text(
-            logText,
+        Column(
             modifier = Modifier
                 // Capped at its share of the screen rather than filled: an empty or
                 // short log stays small, a long one stops growing and scrolls.
@@ -217,7 +221,23 @@ fun ResultsScreen(
                 .fillMaxWidth()
                 .verticalScroll(logScrollState)
                 .testTag(LOG_TEXT_TAG)
-        )
+                // Expose the whole log as one text node, the way a single Text did.
+                .semantics { text = AnnotatedString(log) }
+        ) {
+            entries.forEachIndexed { index, (action, totals) ->
+                if (index > 0) {
+                    Spacer(modifier = Modifier.height(ENTRY_GAP))
+                }
+                Text(action)
+                totals.forEach { total ->
+                    Text(
+                        total,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
     }
 
 }
